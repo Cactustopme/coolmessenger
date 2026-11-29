@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/auth.css" />
     <link rel="stylesheet" href="css/chat.css" />
+    <link rel="stylesheet" href="css/theme.css" />
 </head>
 <body>
 <div id="app">
@@ -15,7 +16,7 @@
     <div id="loginPage" class="page active">
         <div class="auth-container">
             <div class="auth-box">
-                <h1>Cool Messenger</h1>
+                <div class="auth-logo"><img src="cool.svg" alt="Cool Messenger" /></div>
                 <h2>Вход в аккаунт</h2>
                 <form id="loginForm">
                     <div class="form-group">
@@ -35,7 +36,7 @@
             </div>
 
             <div class="auth-box" style="display:none;">
-                <h1>Cool Messenger</h1>
+                <div class="auth-logo"><img src="cool.svg" alt="Cool Messenger" /></div>
                 <h2>Регистрация</h2>
                 <form id="signupForm">
                     <div class="form-group">
@@ -97,10 +98,14 @@
         <!-- Шапка -->
         <header class="chat-header chat-page-header">
             <div class="header-left">
-                <h1 class="logo">Cool Messenger</h1>
+                <div class="header-logo">
+                    <img src="cool.svg" alt="Cool Messenger" />
+                    <span>Cool Messenger</span>
+                </div>
             </div>
             <div class="header-right">
                 <span id="userStatus" class="status online">Онлайн</span>
+                <button id="themeToggle" class="theme-toggle" title="Сменить тему">🌙</button>
                 <button id="logoutBtn" class="btn-outline">Выйти</button>
             </div>
         </header>

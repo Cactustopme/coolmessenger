@@ -1,3 +1,6 @@
+import { getTheme, setTheme, toggleTheme } from './theme.js';
+document.documentElement.dataset.theme = getTheme();
+
 import { CONFIG } from './config.js';
 import {
     signup,

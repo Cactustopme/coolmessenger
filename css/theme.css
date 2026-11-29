@@ -1,0 +1,263 @@
+/* ==========================================================
+   Cool Messenger — тёмная тема + логотип в шапке
+   Подключать ПОСЛЕ css/style.css, css/auth.css, css/chat.css
+   ========================================================== */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --primary: #6DC7FF;
+    --primary-dark: #4A9EEC;
+    --primary-light: #90D1F9;
+    --bg: #0E1117;
+    --white: #161B22;
+    --text: #E6EDF3;
+    --text-light: #8B949E;
+    --border: #30363D;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    --online: #3FB950;
+    --offline: #F85149;
+}
+
+/* --- База --- */
+[data-theme="dark"] body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+    background: #0D1117;
+    color: var(--text);
+    border-color: var(--border);
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+    color: #6E7681;
+}
+
+/* --- Шапка --- */
+[data-theme="dark"] .chat-page-header {
+    border-bottom-color: var(--border);
+}
+
+[data-theme="dark"] .header-left .logo,
+[data-theme="dark"] .header-logo span {
+    color: var(--text);
+}
+
+/* --- Сайдбар --- */
+[data-theme="dark"] .chat-sidebar,
+[data-theme="dark"] .chat-sidebar-title,
+[data-theme="dark"] .search-bar,
+[data-theme="dark"] .chat-list,
+[data-theme="dark"] .sidebar-security-note {
+    background: var(--white);
+}
+
+[data-theme="dark"] .chat-sidebar {
+    border-right-color: var(--border);
+}
+
+[data-theme="dark"] .sidebar-security-note,
+[data-theme="dark"] .sidebar-security-note a {
+    color: #6E7681;
+}
+
+[data-theme="dark"] .chat-item:hover {
+    background: #1F2630;
+}
+
+[data-theme="dark"] .chat-item.active {
+    background: var(--primary-dark);
+}
+
+[data-theme="dark"] .chat-item.active .chat-name,
+[data-theme="dark"] .chat-item.active .chat-last,
+[data-theme="dark"] .chat-item.active .chat-time {
+    color: #FFFFFF;
+}
+
+[data-theme="dark"] .chat-time {
+    color: #6E7681;
+}
+
+/* --- Окно чата --- */
+[data-theme="dark"] .chat-main,
+[data-theme="dark"] .chat-welcome,
+[data-theme="dark"] .chat-window {
+    background: var(--white);
+}
+
+[data-theme="dark"] .chat-welcome {
+    box-shadow: none;
+}
+
+[data-theme="dark"] .chat-messages {
+    background: #0D1117;
+}
+
+[data-theme="dark"] .current-chat-bar {
+    background: rgba(13, 17, 23, 0.65);
+}
+
+[data-theme="dark"] .current-chat-status.offline {
+    color: #8B949E;
+}
+
+[data-theme="dark"] .message-received {
+    background: #21262D;
+    color: var(--text);
+}
+
+[data-theme="dark"] .chat-input textarea {
+    background: #21262D;
+    color: var(--text);
+    border-color: var(--border);
+}
+
+/* --- Профиль --- */
+[data-theme="dark"] .profile-main {
+    background: var(--bg);
+}
+
+[data-theme="dark"] .profile-container {
+    background: var(--white);
+}
+
+/* --- Модальные окна --- */
+[data-theme="dark"] .modal-content {
+    background: #161B22;
+    border: 1px solid var(--border);
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+    border-color: var(--border);
+}
+
+[data-theme="dark"] .menu-item {
+    background: #1F2630;
+    color: var(--text);
+}
+
+[data-theme="dark"] .menu-item:hover {
+    background: #262E3A;
+}
+
+[data-theme="dark"] .btn-outline {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+[data-theme="dark"] .btn-secondary {
+    background: #21262D;
+    color: var(--text);
+}
+
+/* --- Статусы --- */
+[data-theme="dark"] .status.online {
+    background: #1F3A2A;
+    color: #3FB950;
+}
+
+[data-theme="dark"] .status.offline {
+    background: #3A1F1F;
+    color: #F85149;
+}
+
+/* --- Ошибки и служебные состояния --- */
+[data-theme="dark"] .error-message {
+    background: #3A1F1F;
+    color: #F85149;
+}
+
+[data-theme="dark"] .error-text,
+[data-theme="dark"] .form-group .error-text {
+    color: #F85149;
+}
+
+[data-theme="dark"] .loading,
+[data-theme="dark"] .empty-state {
+    color: var(--text-light);
+}
+
+[data-theme="dark"] .modal-body input:focus,
+[data-theme="dark"] .modal-body select:focus,
+[data-theme="dark"] .chat-input textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(109, 199, 255, 0.18);
+}
+
+/* --- Зачистка фиолетовых оттенков старой палитры --- */
+.search-bar input:focus,
+.form-group input:focus,
+.auth-box input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(109, 199, 255, 0.18);
+}
+
+[data-theme="dark"] .profile-avatar {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================
+   Логотип в шапке
+   ========================================================== */
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-logo img,
+.header-logo svg {
+    height: 26px;
+    width: auto;
+    display: block;
+}
+
+.header-logo span {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .header-logo img {
+    /* логотип чуть ярче на тёмном фоне */
+    filter: brightness(1.12) saturate(1.05);
+}
+
+/* Логотип на экране входа */
+.auth-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.auth-logo img {
+    height: 38px;
+    width: auto;
+}
+
+/* Кнопка переключения темы */
+.theme-toggle {
+    background: transparent;
+    color: var(--text-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.theme-toggle:hover {
+    background: var(--bg);
+    color: var(--text);
+}
