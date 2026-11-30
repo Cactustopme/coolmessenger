@@ -454,6 +454,10 @@ export function getEarliestMessage() {
     const id = messagesOrder[0];
     return messages[id] || null;
 }
+
+export function getCurrentChatUUID() {
+    return currentChatUUID;
+}
 function createMessageElement(message) {
     const div = document.createElement('div');
     const isMine = message.sentBy === 'me' || message.sentBy === getUUID();

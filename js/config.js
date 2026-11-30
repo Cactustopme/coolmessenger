@@ -1,6 +1,6 @@
 export const CONFIG = {
-    API_BASE: 'http://localhost:8080',   // ← поменяй на адрес сервера Вани
-    WS_URL: 'ws://localhost:8080/ws',
+    API_BASE: 'https://coolmessenger.ru:8080/v1',
+    WS_URL: 'wss://coolmessenger.ru:8080/v1/ws',
     MAX_MESSAGE_LENGTH: 5000,
     MAX_USERNAME_LENGTH: 30,
     MAX_CHAT_NAME_LENGTH: 50,

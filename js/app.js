@@ -27,7 +27,7 @@ import {
     selectChat, setupInfiniteScroll,
     showNewChatModal, logout,
     showLoginError, showSignupError, setupSearch, showNotification, hideNewChatModal,
-    updateChatHeaderConnection, updateOtherUserStatus
+    updateChatHeaderConnection, updateOtherUserStatus, getCurrentChatUUID
 } from './ui.js';
 import { initMenu } from './menu.js';
 
@@ -449,11 +449,16 @@ function handleSendMessage() {
     const input = document.getElementById('messageInput');
     const content = input.value.trim();
     if (!content) return;
+    const chatID = getCurrentChatUUID();
+    if (!chatID) {
+        showNotification('Выберите чат');
+        return;
+    }
 
     const localUUID = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).substr(2, 9);
     const timestamp = new Date().toISOString();
 
-    wsClient.sendMessage(content, timestamp, localUUID);
+    wsClient.sendMessage(chatID, content, localUUID);
     addMessage({
         UUID: localUUID,
         content: content,
@@ -536,6 +541,7 @@ async function handleCreateChat(event) {
             createdChat?.UUID ||
             createdChat?.uuid ||
             createdChat?.chatUUID ||
+            createdChat?.chatID ||
             createdChat?.chat?.UUID ||
             createdChat?.chat?.uuid;
 
@@ -559,8 +565,8 @@ function pong(){
     console.log("Sending Pong!!!")
     wsClient.send({
         action: 'PONG',
-        isActive: true,
-        isTyping : false,
+        isActive: isCurrentTabActive(),
+        isTyping: isTyping,
     })
 }
 
@@ -606,7 +612,7 @@ function setupWebSocketHandlers() {
     });
 
     wsClient.on('messageEdited', (data) => {
-        updateMessage(data.messageUUID, { content: data.newText });
+        updateMessage(data.messageID, { content: data.newContent });
     });
 
     wsClient.on('connectionState', (connected) => {

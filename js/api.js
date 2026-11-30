@@ -11,9 +11,9 @@ async function request(endpoint, options = {}) {
     };
 
     const requiresSession = ![
-        '/userlogin',
-        '/signup',
-        '/refresh_session'
+        '/auth/signup',
+        '/auth/login',
+        '/auth/session/refresh'
     ].includes(endpoint);
     const sessionID = requiresSession ? getSessionID() : null;
     if (sessionID) {
@@ -36,54 +36,132 @@ async function request(endpoint, options = {}) {
 }
 
 export async function signup(email, username, password, phone = '') {
-    return await request('/signup', {
+    return await request('/auth/signup', {
         method: 'POST',
         body: JSON.stringify({ email, username, password, phone })
     });
 }
 
 export async function userLogin(username, password) {
-    return await request('/userlogin', {
+    return await request('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ username, password })
     });
 }
 
 export async function isSessionValid() {
-    return await request('/is_session_valid', { method: 'GET' });
+    return await request('/auth/session/valid', { method: 'GET' });
 }
 
 export async function refreshSession(deviceID, refreshToken) {
-    return await request('/refresh_session', {
+    return await request('/auth/session/refresh', {
         method: 'POST',
         body: JSON.stringify({ deviceID, refreshToken })
     });
 }
 
 export async function newDirectChat(targetUUID) {
-    return await request('/new_direct_chat', {
+    return await request('/chat/new-direct', {
         method: 'POST',
         body: JSON.stringify({ targetUUID })
     });
 }
 
 export async function newGroupChat(name) {
-    return await request('/new_group_chat', {
+    return await request('/chat/new-group', {
         method: 'POST',
         body: JSON.stringify({ name })
     });
 }
 
 export async function searchUser(username) {
-    return await request(`/getuser?username=${encodeURIComponent(username)}`, {
+    return await request(`/auth/users/find?username=${encodeURIComponent(username)}`, {
         method: 'GET'
     });
 }
 
 export async function getUserData(uuid) {
-    return await request(`/get_user_data?UUID=${uuid}`);
+    return await request(`/auth/users/find?id=${encodeURIComponent(uuid)}`);
 }
 
 export async function getThisUserData() {
-    return await request('/get_this_user_data');
+    return await request('/auth/users/me', { method: 'GET' });
+}
+
+export async function addChatMember(chatUUID, userUUID) {
+    return await request('/chat/members/add', {
+        method: 'POST',
+        body: JSON.stringify({ chatUUID, userUUID })
+    });
+}
+
+export async function editChat(chatUUID, newName, newDescription) {
+    const body = { chatUUID };
+    if (newName !== undefined) body.newName = newName;
+    if (newDescription !== undefined) body.newDescription = newDescription;
+    return await request('/chat/edit', {
+        method: 'PATCH',
+        body: JSON.stringify(body)
+    });
+}
+
+export async function editChatMember(chatUUID, userUUID, fields = {}) {
+    return await request('/chat/members/edit', {
+        method: 'PATCH',
+        body: JSON.stringify({ chatUUID, userUUID, ...fields })
+    });
+}
+
+export async function removeChatMember(chatID, userID) {
+    return await request('/chat/members/remove', {
+        method: 'DELETE',
+        body: JSON.stringify({ chatID, userID })
+    });
+}
+
+export async function deleteChat(chatUUID) {
+    return await request('/chat/delete', {
+        method: 'DELETE',
+        body: JSON.stringify({ chatUUID })
+    });
+}
+
+export async function updateCurrentUser(fields) {
+    return await request('/auth/users/me', {
+        method: 'PATCH',
+        body: JSON.stringify(fields)
+    });
+}
+
+export async function addContact(userID, firstName = '', lastName = '') {
+    return await request('/contacts/add', {
+        method: 'POST',
+        body: JSON.stringify({ userID, firstName, lastName })
+    });
+}
+
+export async function removeContact(userID) {
+    return await request('/contacts/remove', {
+        method: 'DELETE',
+        body: JSON.stringify({ userID })
+    });
+}
+
+export async function editContact(userID, fields = {}) {
+    return await request('/contacts/edit', {
+        method: 'PUT',
+        body: JSON.stringify({ userID, ...fields })
+    });
+}
+
+export async function getContacts() {
+    return await request('/contacts/all', { method: 'GET' });
+}
+
+export async function appLogout() {
+    return await request('/app-logout', { method: 'POST' });
+}
+
+export async function userLogout() {
+    return await request('/user-logout', { method: 'POST' });
 }

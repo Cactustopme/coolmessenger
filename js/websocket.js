@@ -11,6 +11,8 @@ class WebSocketClient {
         this.reconnectTimeout = null;
         this.pingInterval = null;
         this.messageQueue = [];
+        this.pendingRequests = new Map();
+        this.lastOldMessagesRequest = 0;
         this.handlers = {
             chatsUpdate: [], chatOpened: [], newMessage: [],
             messageConfirmed: [], messageDeleted: [], messageEdited: [],
@@ -89,6 +91,9 @@ class WebSocketClient {
 
     send(data) {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+            if (data.requestID) {
+                this.pendingRequests.set(data.requestID, data);
+            }
             this.ws.send(JSON.stringify(data));
             return true;
         } else {
@@ -118,7 +123,7 @@ class WebSocketClient {
 
     handleMessage(data) {
         if (data.type === 'PING') {
-            this.trigger('ping', null)
+            this.trigger('ping', null);
             return;
         }
 
@@ -174,15 +179,18 @@ class WebSocketClient {
             return;
         }
 
-        // Удаление сообщения
-        if (data.action === 'DELETE' && data.messageUUID) {
+        if (data.type === 'REQUEST_CONFIRMED' && data.requestAction === 'DELETE_MESSAGE') {
             this.trigger('messageDeleted', data);
             return;
         }
 
-        // Редактирование сообщения
-        if (data.action === 'EDIT' && data.messageUUID) {
+        if (data.type === 'MESSAGE_EDITED') {
             this.trigger('messageEdited', data);
+            return;
+        }
+
+        if (data.type === 'REQUEST_CONFIRMED' && data.requestAction === 'EDIT_MESSAGE') {
+            this.trigger('result', data);
             return;
         }
 
@@ -221,16 +229,31 @@ class WebSocketClient {
     openChat(chatUUID) { this.send({ action: 'OPEN_CHAT', UUID: chatUUID }); }
 
     getMoreMessages(oldestMessageTime) {
+        const now = Date.now();
+        if (now - this.lastOldMessagesRequest < 1000) return false;
+        this.lastOldMessagesRequest = now;
         this.send({
             action: 'GET_MORE_OLD_MESSAGES',
             oldestMessageTimestamp: oldestMessageTime
         });
+        return true;
     }
-    sendMessage(content, timestamp, localUUID) {
-        this.send({ action: 'SEND_MESSAGE', message: { content, timestamp, localUUID } });
+    sendMessage(chatID, content, localUUID) {
+        this.send({
+            action: 'SEND_MESSAGE',
+            message: { chatID, content, localUUID }
+        });
     }
-    deleteMessage(messageUUID) { this.send({ action: 'DELETE', messageUUID }); }
-    editMessage(messageUUID, newText) { this.send({ action: 'EDIT', messageUUID, newText }); }
+    deleteMessage(messageUUID, requestID) {
+        const payload = { action: 'DELETE', messageUUID };
+        if (requestID) payload.requestID = requestID;
+        this.send(payload);
+    }
+    editMessage(messageID, newText, requestID) {
+        const payload = { action: 'EDIT', messageID, newText };
+        if (requestID) payload.requestID = requestID;
+        this.send(payload);
+    }
     disconnect() {
         this.shouldReconnect = false;
         this.stopPing();
