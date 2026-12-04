@@ -455,12 +455,11 @@ function handleSendMessage() {
         return;
     }
 
-    const localUUID = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).substr(2, 9);
     const timestamp = new Date().toISOString();
 
-    wsClient.sendMessage(chatID, content, localUUID);
+    const requestID = wsClient.sendMessage(chatID, content);
     addMessage({
-        UUID: localUUID,
+        UUID: requestID,
         content: content,
         sentBy: 'me',
         timestamp: timestamp,
@@ -604,7 +603,8 @@ function setupWebSocketHandlers() {
 
     wsClient.on('messageConfirmed', (data) => {
         console.log("messageConfirmed (2)");
-        updateMessage(data.localUUID, { UUID: data.realUUID, isPending: false });
+        const requestID = data.requestID ?? data.localUUID;
+        updateMessage(requestID, { UUID: data.realUUID, isPending: false });
     });
 
     wsClient.on('messageDeleted', (data) => {

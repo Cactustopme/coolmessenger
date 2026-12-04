@@ -11,7 +11,7 @@ class WebSocketClient {
         this.reconnectTimeout = null;
         this.pingInterval = null;
         this.messageQueue = [];
-        this.pendingRequests = new Map();
+        this.nextRequestID = 1;
         this.lastOldMessagesRequest = 0;
         this.handlers = {
             chatsUpdate: [], chatOpened: [], newMessage: [],
@@ -39,8 +39,8 @@ class WebSocketClient {
                 console.log('[WS][AUTH] Отправка CONFIRM с текущей sessionID', {
                     hasSessionID: Boolean(sessionID)
                 });
-                const confirmSent = this.send({ action: 'CONFIRM', sessionID });
-                console.log('[WS][AUTH] CONFIRM отправлен:', confirmSent);
+                const confirmSent = this.sendRequest({ action: 'CONFIRM', sessionID });
+                console.log('[WS][AUTH] CONFIRM отправлен с requestID:', confirmSent);
                 this.startPing();
                 this.flushQueue();
                 this.trigger('connectionState', true);
@@ -91,9 +91,6 @@ class WebSocketClient {
 
     send(data) {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            if (data.requestID) {
-                this.pendingRequests.set(data.requestID, data);
-            }
             this.ws.send(JSON.stringify(data));
             return true;
         } else {
@@ -101,6 +98,13 @@ class WebSocketClient {
             if (!this.reconnectTimeout && !this.isConnected) this.reconnect();
             return false;
         }
+    }
+
+    sendRequest(data) {
+        const requestID = this.nextRequestID;
+        this.nextRequestID = requestID >= Number.MAX_SAFE_INTEGER ? 1 : requestID + 1;
+        this.send({ ...data, requestID });
+        return requestID;
     }
 
     flushQueue() {
@@ -155,7 +159,7 @@ class WebSocketClient {
             return;
         }
 
-        // Подтверждение localUUID -> realUUID
+        // Подтверждение requestID -> realUUID
         if (data.type === "INCOMING_MESSAGE_CONFIRMED") {
             this.trigger('messageConfirmed', data);
             return;
@@ -226,33 +230,31 @@ class WebSocketClient {
         }
     }
 
-    openChat(chatUUID) { this.send({ action: 'OPEN_CHAT', UUID: chatUUID }); }
+    openChat(chatUUID) {
+        return this.sendRequest({ action: 'OPEN_CHAT', UUID: chatUUID });
+    }
 
     getMoreMessages(oldestMessageTime) {
         const now = Date.now();
         if (now - this.lastOldMessagesRequest < 1000) return false;
         this.lastOldMessagesRequest = now;
-        this.send({
+        this.sendRequest({
             action: 'GET_MORE_OLD_MESSAGES',
             oldestMessageTimestamp: oldestMessageTime
         });
         return true;
     }
-    sendMessage(chatID, content, localUUID) {
-        this.send({
+    sendMessage(chatID, content) {
+        return this.sendRequest({
             action: 'SEND_MESSAGE',
-            message: { chatID, content, localUUID }
+            message: { chatID, content }
         });
     }
-    deleteMessage(messageUUID, requestID) {
-        const payload = { action: 'DELETE', messageUUID };
-        if (requestID) payload.requestID = requestID;
-        this.send(payload);
+    deleteMessage(messageUUID) {
+        return this.sendRequest({ action: 'DELETE', messageUUID });
     }
-    editMessage(messageID, newText, requestID) {
-        const payload = { action: 'EDIT', messageID, newText };
-        if (requestID) payload.requestID = requestID;
-        this.send(payload);
+    editMessage(messageID, newText) {
+        return this.sendRequest({ action: 'EDIT', messageID, newText });
     }
     disconnect() {
         this.shouldReconnect = false;
