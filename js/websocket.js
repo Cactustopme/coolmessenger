@@ -236,8 +236,8 @@ class WebSocketClient {
 
     getMoreMessages(oldestMessageTime) {
         const now = Date.now();
-        if (now - this.lastOldMessagesRequest < 1000) return false;
-        this.lastOldMessagesRequest = now;
+        //if (now - this.lastOldMessagesRequest < 1000) return false;
+        //this.lastOldMessagesRequest = now;
         this.sendRequest({
             action: 'GET_MORE_OLD_MESSAGES',
             oldestMessageTimestamp: oldestMessageTime
